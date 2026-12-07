@@ -103,6 +103,8 @@ Chinese Galgame Reverse Engineering Project
 * [黄梅C](./032.ParadoxSoft/HuangmeiC/Manual.md)
 ### 994.AleCubicSoft
 * [UndercoverAgent](./994.AleCubicSoft/UndercoverAgent/Manual.md)
+### 998.REstatistics
+* [逆向统计](./998.REstatistics)
 ### 999.Deprecated (已弃用)
 * [弃用说明](./999.Deprecated/Manual.md)
 
