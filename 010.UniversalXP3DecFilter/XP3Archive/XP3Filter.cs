@@ -342,4 +342,23 @@ namespace XP3Archive
             return "五月茉莉 Episode01";
         }
     }
+
+    /// <summary>
+    /// 夏遥 - Der Mond Das Meer -
+    /// </summary>
+    public class XiaYao : IXP3Filter
+    {
+        public void Decrypt(Span<byte> data, uint hash, long offset = 0)
+        {
+            for (int i = 0; i < data.Length; ++i)
+            {
+                data[i] = (byte)~(data[i] ^ (hash + 1));
+            }
+        }
+
+        public override string ToString()
+        {
+            return "夏遥 - Der Mond Das Meer -";
+        }
+    }
 }

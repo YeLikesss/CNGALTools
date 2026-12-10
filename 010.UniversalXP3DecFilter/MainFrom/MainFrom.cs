@@ -34,6 +34,7 @@ namespace MainFrom
                 titles.Items.Add(new ObliviousGarden());
                 titles.Items.Add(new VioletInsideSummer());
                 titles.Items.Add(new MayjasmineEP1());
+                titles.Items.Add(new XiaYao());
 
                 titles.EndUpdate();
             }
