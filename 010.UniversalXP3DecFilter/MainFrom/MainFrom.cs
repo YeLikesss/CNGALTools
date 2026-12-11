@@ -35,6 +35,7 @@ namespace MainFrom
                 titles.Items.Add(new VioletInsideSummer());
                 titles.Items.Add(new MayjasmineEP1());
                 titles.Items.Add(new XiaYao());
+                titles.Items.Add(new GreenAeon());
 
                 titles.EndUpdate();
             }

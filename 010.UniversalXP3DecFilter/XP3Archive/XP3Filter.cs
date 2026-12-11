@@ -361,4 +361,23 @@ namespace XP3Archive
             return "夏遥 - Der Mond Das Meer -";
         }
     }
+
+    /// <summary>
+    /// Green Aeon
+    /// </summary>
+    public class GreenAeon : IXP3Filter
+    {
+        public void Decrypt(Span<byte> data, uint hash, long offset = 0)
+        {
+            for (int i = 0; i < data.Length; ++i)
+            {
+                data[i] = (byte)~(data[i] ^ (hash + 1));
+            }
+        }
+
+        public override string ToString()
+        {
+            return "Green Aeon";
+        }
+    }
 }
