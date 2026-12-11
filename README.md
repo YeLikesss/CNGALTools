@@ -22,6 +22,7 @@ Chinese Galgame Reverse Engineering Project
 &emsp;[Renpy (Galgame引擎)](https://github.com/renpy/renpy)<br>
 &emsp;[dnSpy (.Net反编译器)](https://github.com/dnSpyEx/dnSpy)<br>
 &emsp;[uncompyle6 (Python反编译器)](https://github.com/rocky/python-uncompyle6)<br>
+&emsp;[JPEXS Decompiler (Adobe Flash反编译器)](https://github.com/jindrapetrik/jpexs-decompiler)<br>
 &emsp;[debugview (Windows调试信息)](https://learn.microsoft.com/zh-cn/sysinternals/downloads/debugview)<br>
 &emsp;[texturepacker](https://www.codeandweb.com/texturepacker)<br>
 
