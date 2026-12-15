@@ -37,6 +37,7 @@ ZixSolution Renpy定制化引擎工具套件
 ### 使用
 * 按照GUI界面指引
 ### 游戏支持
+&emsp;《东73 洋红色童话》 (Renpy 8)<br>
 &emsp;《山的桃源乡 海的乌托邦》 (Renpy 8)<br>
 &emsp;《忆夏之铃》 (Renpy 8)<br>
 &emsp;《夏空的蒲公英》 (Renpy 8)<br>

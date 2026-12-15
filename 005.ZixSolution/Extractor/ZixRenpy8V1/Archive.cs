@@ -1,7 +1,9 @@
 ﻿using System;
 using System.Collections;
 using System.IO;
+using System.Linq;
 using System.Runtime.InteropServices;
+using System.Text;
 using Extractor.Untils;
 using Extractor.ZixRenpy8V1.Crypto;
 
@@ -31,36 +33,16 @@ namespace Extractor.ZixRenpy8V1.Renpy
         /// <param name="fileInfo">文件表信息</param>
         public FileEntry(object[] fileInfo)
         {
-            {
-                if (fileInfo[0] is long i64)
-                {
-                    this.Offset = i64;
-                }
-                else if (fileInfo[0] is int i32)
-                {
-                    this.Offset = i32;
-                }
-            }
+            this.Offset = Convert.ToInt64(fileInfo[0]);
+            this.Size = Convert.ToInt64(fileInfo[1]);
 
+            this.Header = fileInfo[2] switch
             {
-                if (fileInfo[1] is long i64)
-                {
-                    this.Size = i64;
-                }
-                else if (fileInfo[1] is int i32)
-                {
-                    this.Size = i32;
-                }
-            }
-
-            if(fileInfo[2] is byte[] header)
-            {
-                this.Header = header;
-            }
-            else
-            {
-                this.Header = Array.Empty<byte>();
-            }
+                null => Array.Empty<byte>(),
+                string s => Encoding.UTF8.GetBytes(s),
+                byte[] bytes => bytes,
+                _ => throw new InvalidDataException($"不支持的数据前缀 {fileInfo[2].GetType().Name}"),
+            };
         }
     }
 
@@ -188,12 +170,21 @@ namespace Extractor.ZixRenpy8V1.Renpy
         public void ExtractScript(string extractPath);
     }
 
-
     /// <summary>
-    /// 山的桃源乡 海的乌托邦
+    /// ZixRenpy8V1 解包例程
     /// </summary>
-    public class TheNeverlandOfTheMountainAndSea : KeyInformationBase, IExtractor
+    public abstract class ZixRenpy8V1Proc : KeyInformationBase, IExtractor
     {
+        /// <summary>
+        /// 索引key
+        /// </summary>
+        protected virtual uint IndexKey { get; } = 0x154AEF91u;
+
+        /// <summary>
+        /// 头字节key 16字节
+        /// </summary>
+        protected abstract uint[] HeaderKey { get; }
+
         public void Extract(string filePath, string extractPath)
         {
             string extractDir = Path.Combine(extractPath, Path.GetFileNameWithoutExtension(filePath));
@@ -205,9 +196,9 @@ namespace Extractor.ZixRenpy8V1.Renpy
             mFs.Seek(96, SeekOrigin.Begin);
 
             //分别读取 文件表key 资源key 文件表offset
-            uint key = mBr.ReadUInt32() ^ 0x154AEF91;
-            uint skey = mBr.ReadUInt32() ^ 0x154AEF91;
-            uint entryOffset = mBr.ReadUInt32() ^ 0x154AEF91;
+            uint key = mBr.ReadUInt32() ^ this.IndexKey;
+            uint skey = mBr.ReadUInt32() ^ this.IndexKey;
+            uint entryOffset = mBr.ReadUInt32() ^ this.IndexKey;
 
             //读表
             byte[] entry = new byte[mFs.Length - entryOffset];
@@ -220,103 +211,7 @@ namespace Extractor.ZixRenpy8V1.Renpy
             Hashtable entryInfo = (Hashtable)Pickle.Decode(entry);
 
             //文件头key
-            Span<uint> headerKey = stackalloc uint[4] { 0xE83F7103, 0x36F1CB4C, 0xD7661201, 0x31814504 };
-
-            //遍历文件表
-            foreach (DictionaryEntry archiveInfo in entryInfo)
-            {
-                string fileName = (string)archiveInfo.Key;      //获取文件名
-                object[] fileInfo = (object[])((ArrayList)archiveInfo.Value)[0];       //获取文件信息
-
-                FileEntry fileEntry = new(fileInfo);        //获取文件信息
-
-                fileEntry.Offset ^= key;
-                fileEntry.Size ^= key;
-
-                string extractFullPath = Path.Combine(extractDir, fileName);
-                {
-                    if(Path.GetDirectoryName(extractFullPath) is string dir)
-                    {
-                        if (!Directory.Exists(dir))
-                        {
-                            Directory.CreateDirectory(dir);
-                        }
-                    }
-                }
-                using FileStream mFsW = new(extractFullPath, FileMode.Create, FileAccess.ReadWrite, FileShare.None);
-
-                //检测资源头
-                if (fileEntry.Header.Length != 0)
-                {
-                    unsafe
-                    {
-                        Span<byte> headerPtr = fileEntry.Header.AsSpan();
-                        Span<uint> headerPtrPack4 = MemoryMarshal.Cast<byte, uint>(headerPtr);
-
-                        uint hKey = skey;
-                        Span<byte> hKeyPtr = new(&hKey, 4);
-                        hKeyPtr.Reverse();      //大端
-
-                        for (int index = 0; index < 4; index++)
-                        {
-                            headerPtrPack4[index] ^= headerKey[index] ^ hKey;
-                        }
-                    }
-                    mFsW.Write(fileEntry.Header);         //写入头
-                }
-
-                //提取
-                {
-                    byte[] buffer = new byte[fileEntry.Size];
-                    mFs.Seek(fileEntry.Offset, SeekOrigin.Begin);
-                    mFs.Read(buffer);
-                    mFsW.Write(buffer);         //写入数据
-                    mFsW.Flush();
-                }
-
-                Console.WriteLine("{0} ---> Extract Success", fileName);
-            }
-        }
-
-        public void ExtractScript(string extractPath)
-        {
-
-        }
-    }
-
-
-    /// <summary>
-    ///  夏空的蒲公英
-    /// </summary>
-    public class DandelionsInTheSky : KeyInformationBase, IExtractor
-    {
-        public void Extract(string filePath, string extractPath)
-        {
-            string extractDir = Path.Combine(extractPath, Path.GetFileNameWithoutExtension(filePath));
-
-            //开启流读取
-            using FileStream mFs = File.OpenRead(filePath);
-            using BinaryReader mBr = new(mFs);
-
-            mFs.Seek(96, SeekOrigin.Begin);
-
-            //分别读取 文件表key 资源key 文件表offset
-            uint key = mBr.ReadUInt32() ^ 0x154AEF91;
-            uint skey = mBr.ReadUInt32() ^ 0x154AEF91;
-            uint entryOffset = mBr.ReadUInt32() ^ 0x154AEF91;
-
-            //读表
-            byte[] entry = new byte[mFs.Length - entryOffset];
-            mFs.Seek(entryOffset, SeekOrigin.Begin);
-            mFs.Read(entry);
-
-            entry = Zlib.Decompress(entry);
-
-            //获取文件信息表
-            Hashtable entryInfo = (Hashtable)Pickle.Decode(entry);
-
-            //文件头key
-            Span<uint> headerKey = stackalloc uint[4] { 0xE83F7103, 0x36F1CB4C, 0xD7661201, 0x31814504 };
+            ReadOnlySpan<uint> headerKey = this.HeaderKey;
 
             //遍历文件表
             foreach (DictionaryEntry archiveInfo in entryInfo)
@@ -382,104 +277,37 @@ namespace Extractor.ZixRenpy8V1.Renpy
         {
 
         }
+    }
+
+    /// <summary>
+    /// 东73 洋红色童话
+    /// </summary>
+    public class East73_MagentaFairytale : ZixRenpy8V1Proc
+    {
+        protected override uint[] HeaderKey { get; } = new uint[4] { 0xE83F7103, 0x36F1CB4C, 0xD7661201, 0x31814504 };
+    }
+
+    /// <summary>
+    /// 山的桃源乡 海的乌托邦
+    /// </summary>
+    public class TheNeverlandOfTheMountainAndSea : ZixRenpy8V1Proc
+    {
+        protected override uint[] HeaderKey { get; } = new uint[4] { 0xE83F7103, 0x36F1CB4C, 0xD7661201, 0x31814504 };
+    }
+
+    /// <summary>
+    ///  夏空的蒲公英
+    /// </summary>
+    public class DandelionsInTheSky : ZixRenpy8V1Proc
+    {
+        protected override uint[] HeaderKey { get; } = new uint[4] { 0xE83F7103, 0x36F1CB4C, 0xD7661201, 0x31814504 };
     }
 
     /// <summary>
     /// 忆夏之铃
     /// </summary>
-    public class SummerMemoryOfBell : KeyInformationBase, IExtractor
+    public class SummerMemoryOfBell : ZixRenpy8V1Proc
     {
-        public void Extract(string filePath, string extractPath)
-        {
-            string extractDir = Path.Combine(extractPath, Path.GetFileNameWithoutExtension(filePath));
-
-            //开启流读取
-            using FileStream mFs = File.OpenRead(filePath);
-            using BinaryReader mBr = new(mFs);
-
-            mFs.Seek(96, SeekOrigin.Begin);
-
-            //分别读取 文件表key 资源key 文件表offset
-            uint key = mBr.ReadUInt32() ^ 0x154AEF91;
-            uint skey = mBr.ReadUInt32() ^ 0x154AEF91;
-            uint entryOffset = mBr.ReadUInt32() ^ 0x154AEF91;
-
-            //读表
-            byte[] entry = new byte[mFs.Length - entryOffset];
-            mFs.Seek(entryOffset, SeekOrigin.Begin);
-            mFs.Read(entry);
-
-            entry = Zlib.Decompress(entry);
-
-            //获取文件信息表
-            Hashtable entryInfo = (Hashtable)Pickle.Decode(entry);
-
-            //文件头key
-            Span<uint> headerKey = stackalloc uint[4] { 0xE83F7103, 0x36F1CB4C, 0xD7661201, 0x31814504 };
-
-            //遍历文件表
-            foreach (DictionaryEntry archiveInfo in entryInfo)
-            {
-                string fileName = (string)archiveInfo.Key;      //获取文件名
-                object[] fileInfo = (object[])((ArrayList)archiveInfo.Value)[0];       //获取文件信息
-
-                FileEntry fileEntry = new(fileInfo);        //获取文件信息
-
-                fileEntry.Offset ^= key;
-                fileEntry.Size ^= key;
-
-                string extractFullPath = Path.Combine(extractDir, fileName);
-                {
-                    if (Path.GetDirectoryName(extractFullPath) is string dir)
-                    {
-                        if (!Directory.Exists(dir))
-                        {
-                            Directory.CreateDirectory(dir);
-                        }
-                    }
-                }
-                using FileStream mFsW = new(extractFullPath, FileMode.Create, FileAccess.ReadWrite, FileShare.None);
-
-                //检测资源头
-                if (fileEntry.Header.Length != 0)
-                {
-                    unsafe
-                    {
-                        Span<byte> headerPtr = fileEntry.Header.AsSpan();
-
-                        Span<uint> headerPtrPack4 = MemoryMarshal.Cast<byte, uint>(headerPtr);
-
-                        uint hKey = skey;
-                        {
-                            Span<byte> hKeyPtr = new(&hKey, 4);
-                            hKeyPtr.Reverse();      //大端
-                        }
-
-
-                        for (int index = 0; index < 4; index++)
-                        {
-                            headerPtrPack4[index] ^= headerKey[index] ^ hKey;
-                        }
-                    }
-                    mFsW.Write(fileEntry.Header);         //写入头
-                }
-
-                //提取
-                {
-                    byte[] buffer = new byte[fileEntry.Size];
-                    mFs.Seek(fileEntry.Offset, SeekOrigin.Begin);
-                    mFs.Read(buffer);
-                    mFsW.Write(buffer);         //写入数据
-                    mFsW.Flush();
-                }
-
-                Console.WriteLine("{0} ---> Extract Success", fileName);
-            }
-        }
-
-        public void ExtractScript(string extractPath)
-        {
-
-        }
+        protected override uint[] HeaderKey { get; } = new uint[4] { 0xE83F7103, 0x36F1CB4C, 0xD7661201, 0x31814504 };
     }
 }

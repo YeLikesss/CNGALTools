@@ -16,6 +16,7 @@ namespace ZixExtractorR8
             Console.WriteLine("1. 忆夏之铃");
             Console.WriteLine("2. 夏空的蒲公英");
             Console.WriteLine("3. 山的桃源乡 海的乌托邦");
+            Console.WriteLine("4. 东73 洋红色童话");
 
             if (Console.ReadLine() is string s && int.TryParse(s, out int ordinal))
             {
@@ -40,6 +41,7 @@ namespace ZixExtractorR8
                         1 => new SummerMemoryOfBell(),
                         2 => new DandelionsInTheSky(),
                         3 => new TheNeverlandOfTheMountainAndSea(),
+                        4 => new East73_MagentaFairytale(),
                         _ => null,
                     };
 
