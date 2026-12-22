@@ -380,4 +380,23 @@ namespace XP3Archive
             return "Green Aeon";
         }
     }
+
+    /// <summary>
+    /// 虹色旋律 光盘版
+    /// </summary>
+    public class TheMelodyOfIris : IXP3Filter
+    {
+        public void Decrypt(Span<byte> data, uint hash, long offset = 0)
+        {
+            for (int i = 0; i < data.Length; ++i)
+            {
+                data[i] ^= (byte)(offset + i + 0x38);
+            }
+        }
+
+        public override string ToString()
+        {
+            return "虹色旋律 光盘版";
+        }
+    }
 }

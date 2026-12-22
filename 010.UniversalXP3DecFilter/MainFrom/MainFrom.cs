@@ -36,6 +36,7 @@ namespace MainFrom
                 titles.Items.Add(new MayjasmineEP1());
                 titles.Items.Add(new XiaYao());
                 titles.Items.Add(new GreenAeon());
+                titles.Items.Add(new TheMelodyOfIris());
 
                 titles.EndUpdate();
             }
