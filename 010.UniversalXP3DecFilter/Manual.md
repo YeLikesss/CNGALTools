@@ -35,6 +35,7 @@ Krkr引擎XP3ArchiveExtractionFilter通用XP3加密接口
 &emsp;《夏遥 - Der Mond Das Meer -》<br>
 &emsp;《Green Aeon》<br>
 &emsp;《虹色旋律》 光盘版<br>
+&emsp;《星耀学园-遗愿的继承者》<br>
 ### 编译
 &emsp;&emsp;编译器<br>
 &emsp;&emsp;&emsp;.Net 6.x<br>

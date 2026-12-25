@@ -37,6 +37,7 @@ namespace MainFrom
                 titles.Items.Add(new XiaYao());
                 titles.Items.Add(new GreenAeon());
                 titles.Items.Add(new TheMelodyOfIris());
+                titles.Items.Add(new StarSchool());
 
                 titles.EndUpdate();
             }

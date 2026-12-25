@@ -399,4 +399,32 @@ namespace XP3Archive
             return "虹色旋律 光盘版";
         }
     }
+
+    /// <summary>
+    /// 星耀学园-遗愿的继承者
+    /// </summary>
+    public class StarSchool : IXP3Filter
+    {
+        public void Decrypt(Span<byte> data, uint hash, long offset = 0)
+        {
+            Span<byte> tbl = stackalloc byte[31];
+            {
+                uint k = (hash << 31) | hash & 0x7FFFFFFFu;
+                for (int i = 0; i < 31; ++i)
+                {
+                    tbl[i] = (byte)k;
+                    k = ((k & 0xFFFFFFFEu) << 23) | (k >> 8);
+                }
+            }
+
+            for (int i = 0; i < data.Length; ++i)
+            {
+                data[i] ^= tbl[(int)((offset + i) % tbl.Length)];
+            }
+        }
+        public override string ToString()
+        {
+            return "星耀学园-遗愿的继承者";
+        }
+    }
 }
