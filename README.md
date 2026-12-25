@@ -25,6 +25,8 @@ Chinese Galgame Reverse Engineering Project
 &emsp;[JPEXS Decompiler (Adobe Flash反编译器)](https://github.com/jindrapetrik/jpexs-decompiler)<br>
 &emsp;[debugview (Windows调试信息)](https://learn.microsoft.com/zh-cn/sysinternals/downloads/debugview)<br>
 &emsp;[texturepacker](https://www.codeandweb.com/texturepacker)<br>
+&emsp;[\[DevSeed\]GalgameReverse](https://github.com/YuriSizuku/GalgameReverse)<br>
+&emsp;[RGSS-Extractor (RGSS3A_Fux2Pack型)](https://github.com/dogtopus/RGSS-Extractor)<br>
 
 ---
 
